@@ -11,11 +11,11 @@
 </style>
 </head>
 <body><main>
-<div class="top"><a href="index.html">← Complex Analysis learning map</a><span class="muted">C01.3 · Accepted</span></div>
+<div class="top"><a href="index.html">← Complex Analysis learning map</a><span class="muted">C01.3 · Revised draft</span></div>
 <h1>C01.3 — Complex arithmetic</h1><p class="objective"><strong>Learning objective:</strong> Add, subtract, multiply and divide complex numbers. Explain each operation geometrically.</p>
 <nav class="sections" aria-label="Arithmetic sections"><button id="section0" aria-pressed="true">Addition &amp; subtraction</button><button id="section1" aria-pressed="false">Multiplication</button><button id="section2" aria-pressed="false">Division</button></nav>
 <div class="tabs" role="tablist" aria-label="Learning stages">
-<button role="tab" id="t0" aria-selected="true" aria-controls="instruction">Experience</button><button role="tab" id="t1" aria-selected="false" aria-controls="instruction">Discover</button><button role="tab" id="t2" aria-selected="false" aria-controls="instruction">Explain</button><button role="tab" id="t3" aria-selected="false" aria-controls="instruction">Construct</button><button role="tab" id="t4" aria-selected="false" aria-controls="instruction">Retrieve</button><button role="tab" id="t5" aria-selected="false" aria-controls="instruction">Compare &amp; Connect</button><button role="tab" id="t6" aria-selected="false" aria-controls="instruction">Apply / Practice</button>
+<button role="tab" id="t0" aria-selected="true" aria-controls="instruction">Introduce</button><button role="tab" id="t1" aria-selected="false" aria-controls="instruction">Demonstrate</button><button role="tab" id="t2" aria-selected="false" aria-controls="instruction">Explore &amp; Discover</button><button role="tab" id="t3" aria-selected="false" aria-controls="instruction">Explain</button><button role="tab" id="t4" aria-selected="false" aria-controls="instruction">Construct</button><button role="tab" id="t5" aria-selected="false" aria-controls="instruction">Retrieve &amp; Apply</button><button role="tab" id="t6" aria-selected="false" aria-controls="instruction">Compare &amp; Connect</button>
 </div>
 <div class="panel">
 <section class="box" id="instruction" role="tabpanel" aria-labelledby="t0">
@@ -41,7 +41,7 @@
 </aside>
 </div>
 <div class="bottom"><button id="prev">← Previous stage</button><span id="stageIndicator" class="muted"></span><button class="primary" id="next">Next stage →</button></div>
-<div class="bottom"><a href="C01.2.html">← C01.2</a><a class="linknext" href="C01.4.html">Next lesson: C01.4 →</a></div><footer class="footer">ChunkNerd Complex Analysis · Mathematical STE · Accepted</footer>
+<div class="bottom"><a href="C01.2.html">← C01.2</a><a class="linknext" href="C01.4.html">Next lesson: C01.4 →</a></div><footer class="footer">ChunkNerd Complex Analysis · Mathematical STE · Revised draft</footer>
 </main>
 <script>
 'use strict';
@@ -91,7 +91,7 @@ function rounded(n){return sign(Number(n.toFixed(2)))}
 function angleLabel(a){return rounded(deg(a))+'°'}
 function angleOf(p){return principal(arg(p))}
 function rot(z,a){return [z[0]*Math.cos(a)-z[1]*Math.sin(a),z[0]*Math.sin(a)+z[1]*Math.cos(a)]}
-function polarEnabled(){return section>0&&[0,1,2,5].includes(stage)}
+function polarEnabled(){return section>0&&[1,2,3,6].includes(stage)}
 function polarDemo(){
  const [z,w]=examples[section][ex], isMul=section===1, op=isMul?'mul':'div', s=solve(op,z,w);
  const r=mag(z), k=mag(w), theta=angleOf(z), phi=angleOf(w), turn=isMul?phi:-phi, raw=theta+turn, finalAngle=principal(raw), rotated=rot(z,turn), factor=isMul?k:1/k, q=s.q, label=isMul?'product':'quotient';
@@ -285,27 +285,28 @@ function setExample(n){stop();ex=Math.max(0,Math.min(n,examples[section].length-
 function saveNotes(){try{localStorage.setItem('chunknerd:C01.3:'+section,$('notes').value);$('noteFeedback').textContent='Saved in this browser.'}catch{$('noteFeedback').textContent='Local storage unavailable.'}}
 function readNotes(){try{$('notes').value=localStorage.getItem('chunknerd:C01.3:'+section)??(section===0?localStorage.getItem('chunknerd:complex:C01.3')||'':'')}catch{$('notes').value=''}$('noteFeedback').textContent=''}
 function renderStage(){
- stop();const c=content[section],title=['Experience — Explore','Discover — Find the relationship','Explain — Why the rule works','Construct — Express the rule','Retrieve — Recall the rule','Compare & Connect','Apply — Random practice'][stage];
+ stop();const c=content[section],title=['Introduce', 'Demonstrate', 'Explore & Discover', 'Explain', 'Construct', 'Retrieve & Apply', 'Compare & Connect'][stage];
  const wrap=$('instructionContent');wrap.replaceChildren();const h=document.createElement('h2');h.textContent=title;wrap.append(h);
  const para=(v,cl)=>{const p=document.createElement('p');p.textContent=v;if(cl)p.className=cl;wrap.append(p)};
- if(polarEnabled()&&modelMode==='polar'){
+ if(stage===0){para(['A complex number z = a + bi has real coordinate a and imaginary coefficient b. Addition combines corresponding coordinates; subtraction takes their differences.','Multiplication combines two complex numbers using the distributive law and i² = −1. Magnitude is the distance from the origin; angle is the direction from the positive real axis.','Division asks which complex number, when multiplied by the nonzero divisor, produces the numerator. Magnitude is length; angle is direction. The conjugate reverses the imaginary coefficient.'][section]);para(c.rule,'formula');para('Continue to Demonstrate to see the rule applied to actual operands.');}
+ else if(polarEnabled()&&modelMode==='polar'){
   const m=section===1;
-  if(stage===1)para('Predict the resulting length and angle before advancing to the next step.');
+  if(stage===2)para('Predict the resulting length and angle before advancing to the next step.');
   para(m?'|zw| = |z| × |w|;  arg(zw) = arg(z) + arg(w)':'|z/w| = |z| ÷ |w|;  arg(z/w) = arg(z) − arg(w)','formula');
   para('For nonzero z and w, write z = r(cos θ + i sin θ) and w = s(cos φ + i sin φ), with r = |z| and s = |w|.');
   para(m?'The product has magnitude rs and angle θ + φ. The trigonometric angle-addition identities give zw = rs[cos(θ + φ) + i sin(θ + φ)].':'The quotient has magnitude r/s and angle θ − φ. Multiplication by 1/w reverses the rotation and scales by 1/s: z/w = (r/s)[cos(θ − φ) + i sin(θ − φ)].');
   para('Step 1: Read both vectors. Step 2: Rotate z. Step 3: Change its length without changing its new direction.');
   para('Angles here are in degrees, measured from the positive real axis; principal angles satisfy −180° < angle ≤ 180°. Equivalent angles differ by multiples of 360°. Table values are rounded to two decimal places.','muted');
- }else if(stage===0){para(c.experience);para('Use Previous and Next to inspect each step. Change the example to see the same rule with different operands.','muted')}
- else if(stage===1){para(c.discover);para('Make a prediction before advancing the graph steps.','muted')}
- else if(stage===2){para(c.rule,'formula');para(c.explain);para('Advance the diagram one step at a time. Match each colored vector to its displayed value.','muted')}
- else if(stage===3){para(c.construct);readNotes()}
- else if(stage===4){para(c.quiz[0]);$('quizChoices').replaceChildren(...c.quiz[1].map((text,j)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const v of $('quizChoices').children)v.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');$('quizFeedback').textContent=j===c.quiz[2]?'Correct. '+c.quiz[3]:'Not correct. Try again.'};return b}));$('quizFeedback').textContent=''}
- else if(stage===5){para(c.compare);para('Use the examples to connect the algebra and geometry.','muted')}
- else if(stage===6){if(section>0&&practiceForm==='polar'){para('Find the result in polar form. r ∠ θ° means magnitude r and angle θ measured from the positive real axis. Enter a magnitude (fraction or decimal) and an angle in degrees; equivalent angles are accepted.');}else para(c.practice)}
- $('constructTools').hidden=stage!==3;$('retrieveTools').hidden=stage!==4;$('practiceTools').hidden=stage!==6;
- $('practiceGraphSteps').hidden=true;$('demoTools').hidden=stage===6;$('demoSteps').hidden=stage===6;$('visual').hidden=stage===4;
- $('graphTitle').textContent=stage===6?'Practice graph':'Interactive model';
+ }else if(stage===1){para(c.rule,'formula');para(c.explain);para(c.experience);para('Use Previous and Next to inspect each step. Change the example to see the same rule with different operands.','muted')}
+ else if(stage===2){para(c.discover);para('Make a prediction before advancing the graph steps.','muted')}
+ else if(stage===3){para(c.rule,'formula');para(c.explain);para('Advance the diagram one step at a time. Match each colored vector to its displayed value.','muted')}
+ else if(stage===4){para(c.construct);readNotes()}
+ else if(stage===99){para(c.quiz[0]);$('quizChoices').replaceChildren(...c.quiz[1].map((text,j)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const v of $('quizChoices').children)v.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');$('quizFeedback').textContent=j===c.quiz[2]?'Correct. '+c.quiz[3]:'Not correct. Try again.'};return b}));$('quizFeedback').textContent=''}
+ else if(stage===6){para(c.compare);para('Use the examples to connect the algebra and geometry.','muted')}
+ else if(stage===5){if(section>0&&practiceForm==='polar'){para('Find the result in polar form. r ∠ θ° means magnitude r and angle θ measured from the positive real axis. Enter a magnitude (fraction or decimal) and an angle in degrees; equivalent angles are accepted.');}else para(c.practice)}
+ $('constructTools').hidden=stage!==4;$('retrieveTools').hidden=true;$('practiceTools').hidden=stage!==5;
+ $('practiceGraphSteps').hidden=true;$('demoTools').hidden=stage===5;$('demoSteps').hidden=stage===5;$('visual').hidden=stage===0;
+ $('graphTitle').textContent=stage===5?'Practice graph':'Interactive model';
  $('instruction').setAttribute('aria-labelledby','t'+stage);
  for(let j=0;j<3;j++)$('section'+j).setAttribute('aria-pressed',String(j===section));
  for(let j=0;j<7;j++){$('t'+j).setAttribute('aria-selected',String(j===stage));$('t'+j).tabIndex=j===stage?0:-1}
@@ -313,10 +314,10 @@ function renderStage(){
  $('prev').disabled=section===0&&stage===0;$('next').disabled=section===2&&stage===6;
  $('prev').textContent=stage===0?'← Previous section':'← Previous stage';
  $('next').textContent=stage===6?'Next section →':'Next stage →';
- if(stage===6){if(!problem)newPractice();else renderPractice()}else if(stage!==4)drawDemo();
+ if(stage===5){if(!problem)newPractice();else renderPractice()}else if(stage!==0)drawDemo();
 }
 function setSection(n){stop();section=n;stage=0;step=0;ex=0;problem=null;addMode='add';practiceType='mixed';modelMode='cartesian';practiceForm='cartesian';renderStage()}
-function setStage(n){if(n<0||n>6)return;stage=n;step=0;modelMode=section>0&&n===5?'polar':'cartesian';renderStage()}
+function setStage(n){if(n<0||n>6)return;stage=n;step=0;modelMode=section>0&&n===6?'polar':'cartesian';renderStage()}
 for(let j=0;j<3;j++)$('section'+j).onclick=()=>setSection(j);
 for(let j=0;j<7;j++){$('t'+j).onclick=()=>setStage(j);$('t'+j).onkeydown=e=>{const n=e.key==='ArrowRight'?(j+1)%7:e.key==='ArrowLeft'?(j+6)%7:null;if(n!==null){e.preventDefault();setStage(n);$('t'+n).focus()}}}
 $('prev').onclick=()=>{if(stage>0)setStage(stage-1);else if(section>0){setSection(section-1);setStage(6)}};
