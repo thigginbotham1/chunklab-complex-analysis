@@ -295,7 +295,7 @@ function renderStage(){
   para('For nonzero inputs, the angle of the result is understood up to complete turns of 360°. Angles can be reduced to the principal interval −180° < θ ≤ 180°.', 'muted');para(m?'|zw| = |z| × |w|;  angle(zw) ≡ angle(z) + angle(w) (mod 360°)':'|z/w| = |z| ÷ |w|;  angle(z/w) ≡ angle(z) − angle(w) (mod 360°)','formula');
   para('The notation ≡ (mod 360°) means equal up to whole turns. For nonzero z and w, polar form writes z = r(cos θ + i sin θ) and w = s(cos φ + i sin φ), where r=|z|, s=|w| and θ, φ are their directions.');
   para(m?'The product has magnitude rs and angle θ + φ. The trigonometric angle-addition identities give zw = rs[cos(θ + φ) + i sin(θ + φ)].':'The quotient has magnitude r/s and angle θ − φ. Multiplication by 1/w reverses the rotation and scales by 1/s: z/w = (r/s)[cos(θ − φ) + i sin(θ − φ)].');
-  para('Step 1: Read both vectors. Step 2: Rotate z. Step 3: Change its length without changing its new direction.');
+  if(stage===6)para(m?'Connect with linear transformations: multiplying by w rotates the plane by its argument and scales every length by |w|. The cyan rotated vector and pink product demonstrate these separate actions.':'Connect division with the inverse transformation: multiplication by 1/w reverses the angle of w and scales by its reciprocal magnitude. Follow the cyan rotated vector and pink quotient.');para('Step 1: Read both vectors. Step 2: Rotate z. Step 3: Change its length without changing its new direction.');
   para('Angles here are in degrees, measured from the positive real axis; principal angles satisfy −180° < angle ≤ 180°. Equivalent angles differ by multiples of 360°. Table values are rounded to two decimal places.','muted');
  }else if(stage===1){para(c.rule,'formula');para(c.explain);para(c.experience);para('Use Previous and Next to inspect each step. Change the example to see the same rule with different operands.','muted')}
  else if(stage===2){para(c.discover);para('Make a prediction before advancing the graph steps.','muted')}
@@ -317,7 +317,7 @@ function renderStage(){
  if(stage===5){if(!problem)newPractice();else renderPractice()}else if(stage!==0)drawDemo();
 }
 function setSection(n){stop();section=n;stage=0;step=0;ex=0;problem=null;addMode='add';practiceType='mixed';modelMode='cartesian';practiceForm='cartesian';renderStage()}
-function setStage(n){if(n<0||n>6)return;stage=n;step=0;modelMode=section>0&&n===6?'polar':'cartesian';renderStage()}
+function setStage(n){if(n<0||n>6)return;stage=n;step=0;modelMode=section>0&&n===6?'polar':'cartesian';if(section===0&&n===6)addMode='both';renderStage()}
 for(let j=0;j<3;j++)$('section'+j).onclick=()=>setSection(j);
 for(let j=0;j<7;j++){$('t'+j).onclick=()=>setStage(j);$('t'+j).onkeydown=e=>{const n=e.key==='ArrowRight'?(j+1)%7:e.key==='ArrowLeft'?(j+6)%7:null;if(n!==null){e.preventDefault();setStage(n);$('t'+n).focus()}}}
 $('prev').onclick=()=>{if(stage>0)setStage(stage-1);else if(section>0){setSection(section-1);setStage(6)}};
