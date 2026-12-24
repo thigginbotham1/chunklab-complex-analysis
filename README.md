@@ -26,3 +26,6 @@ This is a project-specific adaptation of Simplified Technical English, not ASD-S
 
 ## Publishing
 Static HTML, no build dependencies. Publish the main branch root using GitHub Pages.
+
+## Revised lesson format
+All 110 lessons are revised review drafts. Introduce → Demonstrate → Explore & Discover → Explain → Construct → Retrieve & Apply → Compare & Connect. Bounded, randomly selected problem variants include case-specific solutions and diagrams when relevant. C01.3 and C01.4 generate operands live. Previously accepted lessons remain available in Git history.
