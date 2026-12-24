@@ -2,8 +2,10 @@
 A syllabus-aligned course in one complex variable.
 
 ## Development status
-- Four divisions, 16 modules, 110 learning chunks: one accepted lesson and 109 drafts for review; all 110 lessons published.
+- Four divisions, 16 modules, 110 learning chunks: three accepted lessons and 107 drafts for review; all 110 lessons published.
 - C01.1 — The Imaginary Unit: accepted (December 23, 2026).
+- C01.2 — Cartesian representation: accepted (December 24, 2026).
+- C01.3 — Complex arithmetic: accepted (December 24, 2026).
 - All course map menus start closed. Each level has at most four children.
 
 ## Instructional standard
@@ -24,4 +26,3 @@ This is a project-specific adaptation of Simplified Technical English, not ASD-S
 
 ## Publishing
 Static HTML, no build dependencies. Publish the main branch root using GitHub Pages.
-
