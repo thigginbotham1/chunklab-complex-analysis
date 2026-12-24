@@ -29,3 +29,6 @@ Static HTML, no build dependencies. Publish the main branch root using GitHub Pa
 
 ## Revised lesson format
 All 110 lessons are revised review drafts. Introduce → Demonstrate → Explore & Discover → Explain → Construct → Retrieve & Apply → Compare & Connect. Bounded, randomly selected problem variants include case-specific solutions and diagrams when relevant. C01.3 and C01.4 generate operands live. Previously accepted lessons remain available in Git history.
+
+## Terminology and mathematics audit
+All 110 lessons retain the seven-stage structure, with lesson-specific definitions and notation, reviewed practice families, amended questions and diagrams, and a course-wide runtime check. The lessons remain drafts for instructor review.
