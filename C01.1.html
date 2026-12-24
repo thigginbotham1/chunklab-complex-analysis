@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C01.1 — The Imaginary Unit | ChunkNerd</title>
+<style>
+:root{color-scheme:dark;--bg:#071725;--panel:#10283a;--edge:#365568;--gold:#f3cc7b;--teal:#9fe6d4;--ink:#f5f2e9;--muted:#b8cbd7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#214b64,transparent 45%),#071725;color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:1150px;margin:auto;padding:20px 24px}a{color:var(--teal)}h1{font:normal clamp(1.9rem,4vw,2.6rem)/1.16 Georgia,serif;margin:10px 0}h2{font:normal 1.55rem Georgia,serif;margin:0 0 10px}p{margin:8px 0 12px}.muted{color:var(--muted)}.top,.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 12px}button{background:#18374b;color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:10px 13px;font:inherit;cursor:pointer}button:hover{background:#2a485c}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.tabs button[aria-selected=true]{border-color:var(--gold);color:var(--gold);background:#2a485c}.panel{border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:19px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.diagram{background:#071c2a;border:1px solid var(--edge);border-radius:10px;padding:9px}.diagram svg{display:block;width:100%;max-height:310px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.math{background:#081d2c;border-left:3px solid var(--gold);padding:10px 14px;margin:12px 0;font-size:1.15rem;line-height:1.65}.value{color:var(--gold);font-variant-numeric:tabular-nums}.note{color:var(--muted);font-size:.9rem}.steps{padding-left:23px}.steps li{margin:6px 0}.quiz{border:1px solid var(--edge);border-radius:10px;padding:12px 15px;margin:12px 0}.quiz label{display:block;margin:7px 0;cursor:pointer}.quiz-result{min-height:24px;color:var(--gold);margin:6px 0 0}.bottom{margin-top:14px}.primary{background:var(--gold);color:#182b35;font-weight:700}.primary:hover{background:#ffe09a}.data{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.93rem;margin-top:10px}.data strong{color:var(--gold)}.stepcount{color:var(--muted);font-size:.9rem}footer{color:var(--muted);padding:18px 0;font-size:.85rem}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--edge)}th{color:var(--teal)}[hidden]{display:none!important}@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:1fr}.panel{padding:12px}.tabs button{font-size:.85rem;padding:7px 9px}.diagram svg{max-height:260px}}
+</style></head><body><main>
+<div class="top"><a href="index.html">← Complex Analysis learning map</a><span class="muted">C01.1 · Draft for review</span></div>
+<h1>C01.1 — The Imaginary Unit</h1><p class="muted">Learning objective: explain why the imaginary unit is necessary. Use the rule i² = −1 to calculate powers of i.</p>
+<nav class="tabs" role="tablist" aria-label="Learning stages">
+<button id="t0" role="tab" aria-controls="s0" aria-selected="true">1 · Experience</button><button id="t1" role="tab" aria-controls="s1" aria-selected="false">2 · Discover</button><button id="t2" role="tab" aria-controls="s2" aria-selected="false">3 · Explain</button><button id="t3" role="tab" aria-controls="s3" aria-selected="false">4 · Construct</button><button id="t4" role="tab" aria-controls="s4" aria-selected="false">5 · Retrieve</button><button id="t5" role="tab" aria-controls="s5" aria-selected="false">6 · Compare &amp; Connect</button><button id="t6" role="tab" aria-controls="s6" aria-selected="false">7 · Apply</button></nav>
+<div class="panel">
+<div class="layout" id="labLayout">
+<div id="lab"><div class="diagram">
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="graphTitle graphDesc"><title id="graphTitle">Multiplication by i in the complex plane</title><desc id="graphDesc">A unit arrow starts at 1. Each multiplication by i rotates it 90 degrees counterclockwise.</desc>
+<g stroke="#39596b" stroke-width="1"><circle cx="180" cy="150" r="100" fill="none" stroke-dasharray="4 5"/><line x1="35" y1="150" x2="325" y2="150"/><line x1="180" y1="10" x2="180" y2="290"/></g>
+<g fill="#b8cbd7" font-size="13" font-family="system-ui"><text x="310" y="140">Real</text><text x="188" y="18">Imaginary</text><text x="285" y="170">1</text><text x="188" y="46">i</text><text x="54" y="170">−1</text><text x="188" y="267">−i</text><text x="188" y="164">0</text></g>
+<g fill="#8da7b6"><circle cx="280" cy="150" r="3"/><circle cx="180" cy="50" r="3"/><circle cx="80" cy="150" r="3"/><circle cx="180" cy="250" r="3"/></g>
+<path id="turnArc" fill="none" stroke="#9fe6d4" stroke-width="2" stroke-dasharray="3 4"/>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#f3cc7b"/></marker></defs>
+<line id="arrow" x1="180" y1="150" x2="280" y2="150" stroke="#f3cc7b" stroke-width="3" marker-end="url(#tip)"/>
+<circle id="point" cx="280" cy="150" r="5" fill="#f3cc7b"/>
+</svg></div><div class="data" aria-live="polite"><span>Multiplications by i: <strong id="n">0</strong></span><span>Result: <strong id="val">1</strong></span><span>Total rotation: <strong id="ang">0°</strong></span></div>
+<div class="controls"><button id="backTurn">−1 step</button><button id="nextTurn">Multiply by i</button><button id="play">Play</button><button id="reset">Reset</button></div><p class="note">Each step multiplies the current value by i. The animation advances one step at a time.</p></div>
+<section id="s0" role="tabpanel" aria-labelledby="t0"><h2>Experience — A new direction</h2><p>The diagram shows a plane. The horizontal axis represents real numbers. The vertical axis represents imaginary numbers.</p><p>The arrow starts at the real number 1.</p><ol class="steps"><li>Press <strong>Multiply by i</strong> once.</li><li>Observe the new direction.</li><li>Press the button three more times.</li></ol><p>Observe the final position. Do not try to memorize the rule yet.</p></section>
+<section id="s1" role="tabpanel" aria-labelledby="t1" hidden><h2>Discover — Find the pattern</h2><p>Reset the diagram. Multiply by i two times. Compare the result with the starting value.</p><div class="quiz" data-answer="-1" data-explain="Two quarter turns give a half turn. The result is −1."><p><strong>Where does the arrow point after two multiplications?</strong></p><label><input type="radio" name="q1" value="1"> 1</label><label><input type="radio" name="q1" value="-1"> −1</label><label><input type="radio" name="q1" value="i"> i</label><button class="check">Check answer</button><p class="quiz-result" role="status"></p></div><p>Continue to four multiplications. Identify the number of steps before the pattern repeats.</p></section>
+<section id="s2" role="tabpanel" aria-labelledby="t2" hidden><h2>Explain — Define i</h2><p>Consider this equation:</p><div class="math">x² = −1</div><p>No real number satisfies this equation. The square of every real number is nonnegative.</p><p>Extend the real numbers to the complex numbers. Define the imaginary unit <em>i</em> by the rule:</p><div class="math"><strong>i² = −1</strong></div><p>The two complex solutions of x² = −1 are i and −i. We use i for the unit on the positive imaginary axis.</p><p>In the complex plane, multiplication by i rotates a number 90° counterclockwise about the origin and preserves its magnitude.</p></section>
+<section id="s3" role="tabpanel" aria-labelledby="t3" hidden><h2>Construct — Calculate powers of i</h2><p>Start with i⁰ = 1. Multiply by i to obtain each next power.</p><table><thead><tr><th>Power</th><th>Reason</th><th>Result</th></tr></thead><tbody><tr><td>i¹</td><td>1 × i</td><td>i</td></tr><tr><td>i²</td><td>Definition of i</td><td>−1</td></tr><tr><td>i³</td><td>(−1) × i</td><td>−i</td></tr><tr><td>i⁴</td><td>(−i) × i = −i²</td><td>1</td></tr></tbody></table><p>Use the diagram to check each row. The cycle repeats every four powers because i⁴ = 1.</p><div class="math">i⁵ = i⁴ × i = 1 × i = i</div></section>
+</div>
+<section id="s4" role="tabpanel" aria-labelledby="t4" hidden><h2>Retrieve — Recall the definition</h2><p>Answer without using the diagram.</p>
+<div class="layout"><div class="quiz" data-answer="-1" data-explain="The defining rule is i² = −1."><p><strong>1. What is i²?</strong></p><label><input type="radio" name="q2" value="1"> 1</label><label><input type="radio" name="q2" value="-1"> −1</label><label><input type="radio" name="q2" value="-i"> −i</label><button class="check">Check answer</button><p class="quiz-result" role="status"></p></div>
+<div class="quiz" data-answer="4" data-explain="Four quarter turns complete one full turn. i⁴ = 1."><p><strong>2. After how many multiplications by i does the first full cycle end?</strong></p><label><input type="radio" name="q3" value="2"> 2</label><label><input type="radio" name="q3" value="4"> 4</label><label><input type="radio" name="q3" value="8"> 8</label><button class="check">Check answer</button><p class="quiz-result" role="status"></p></div></div></section>
+<section id="s5" role="tabpanel" aria-labelledby="t5" hidden><h2>Compare &amp; Connect — Number systems and rotation</h2><div class="layout"><div><h3>Real and complex numbers</h3><table><thead><tr><th>Equation</th><th>Real solutions</th><th>Complex solutions</th></tr></thead><tbody><tr><td>x² = 1</td><td>1, −1</td><td>1, −1</td></tr><tr><td>x² = −1</td><td>None</td><td>i, −i</td></tr></tbody></table><p>Every real number is also a complex number. Complex numbers allow solutions that do not exist in the real numbers.</p></div><div><h3>Connection to Linear Algebra</h3><p>Represent a number a + bi by the point (a, b). Here a and b are real numbers.</p><div class="math">(a, b) → (−b, a)</div><p>Multiplication by i gives the same transformation as a 90° counterclockwise rotation of a two-dimensional vector. We will study the representation a + bi in the next lesson.</p><a href="https://thigginbotham1.github.io/chunklab-linear-algebra/">Open Linear Algebra course</a></div></div></section>
+<section id="s6" role="tabpanel" aria-labelledby="t6" hidden><h2>Apply — Use the four-step cycle</h2><p>Divide the exponent by 4. Use the remainder to select a power of i.</p><div class="layout"><div class="quiz" data-answer="i" data-explain="17 = 4 × 4 + 1. Therefore i¹⁷ = (i⁴)⁴ × i = i."><p><strong>Evaluate i¹⁷.</strong></p><label><input type="radio" name="q4" value="1"> 1</label><label><input type="radio" name="q4" value="i"> i</label><label><input type="radio" name="q4" value="-1"> −1</label><label><input type="radio" name="q4" value="-i"> −i</label><button class="check">Check answer</button><p class="quiz-result" role="status"></p></div><div class="quiz" data-answer="2" data-explain="(2i)² = 4i² = −4. The two roots are 2i and −2i."><p><strong>Solve x² = −4 in the complex numbers.</strong></p><label><input type="radio" name="q5" value="1"> 2 and −2</label><label><input type="radio" name="q5" value="2"> 2i and −2i</label><label><input type="radio" name="q5" value="3"> No solution</label><button class="check">Check answer</button><p class="quiz-result" role="status"></p></div></div><p><strong>Next:</strong> C01.2 — Cartesian representation (planned).</p></section>
+</div>
+<div class="bottom"><button id="prev">← Previous stage</button><span id="stageIndicator" class="stepcount">Stage 1 of 7</span><button class="primary" id="next">Next stage →</button></div><footer>ChunkNerd Complex Analysis · Mathematical STE · Draft for review</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const powers=["1","i","−1","−i"];
+let step=0,stage=0,timer=null;
+function draw(){
+  const k=step%4,theta=k*Math.PI/2,x=180+100*Math.cos(theta),y=150-100*Math.sin(theta);
+  $("arrow").setAttribute("x2",x);$("arrow").setAttribute("y2",y);
+  $("point").setAttribute("cx",x);$("point").setAttribute("cy",y);
+  let d="";if(step>0){const r=120, start=(step-1)%4*Math.PI/2, end=start+Math.PI/2;d="M "+(180+r*Math.cos(start))+" "+(150-r*Math.sin(start))+" A 120 120 0 0 0 "+(180+r*Math.cos(end))+" "+(150-r*Math.sin(end));}
+  $("turnArc").setAttribute("d",d);$("n").textContent=step;$("val").textContent=powers[k];$("ang").textContent=(step*90)+"°";
+  $("backTurn").disabled=step===0;$("nextTurn").disabled=step===16;
+}
+function stop(){if(timer!==null){clearInterval(timer);timer=null}$("play").textContent="Play"}
+function advance(){if(step<16){step++;draw()}if(step===16)stop()}
+$("nextTurn").onclick=()=>{stop();advance()};
+$("backTurn").onclick=()=>{stop();if(step>0)step--;draw()};
+$("reset").onclick=()=>{stop();step=0;draw()};
+$("play").onclick=()=>{if(timer!==null){stop();return}if(step===16){step=0;draw()}$("play").textContent="Pause";timer=setInterval(advance,1000)};
+function show(i,focus=false){
+  if(i<0||i>6)return;stop();stage=i;
+  for(let j=0;j<7;j++){$("s"+j).hidden=j!==i;$("t"+j).setAttribute("aria-selected",String(j===i));$("t"+j).tabIndex=j===i?0:-1}
+  $("labLayout").hidden=i>3;$("prev").disabled=i===0;$("next").disabled=i===6;$("stageIndicator").textContent="Stage "+(i+1)+" of 7";
+  if(focus)$("t"+i).focus();
+}
+for(let k=0;k<7;k++){
+ $("t"+k).onclick=()=>show(k);
+ $("t"+k).onkeydown=e=>{let v=null;if(e.key==="ArrowRight")v=(k+1)%7;if(e.key==="ArrowLeft")v=(k+6)%7;if(e.key==="Home")v=0;if(e.key==="End")v=6;if(v!==null){e.preventDefault();show(v,true)}};
+}
+$("prev").onclick=()=>show(stage-1,true);$("next").onclick=()=>show(stage+1,true);
+document.querySelectorAll(".quiz").forEach(q=>{q.querySelector(".check").onclick=()=>{
+ const selected=q.querySelector("input:checked"),result=q.querySelector(".quiz-result");
+ if(!selected){result.textContent="Select an answer first.";return}
+ result.textContent=selected.value===q.dataset.answer?"Correct. "+q.dataset.explain:"Not correct. Try again.";
+};q.querySelectorAll("input").forEach(input=>input.onchange=()=>q.querySelector(".quiz-result").textContent="")});
+draw();show(0);
+</script></body></html>
