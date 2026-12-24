@@ -2,8 +2,8 @@
 A syllabus-aligned course in one complex variable.
 
 ## Development status
-- Four divisions, 16 modules, 110 learning chunks: one review draft and 109 planned.
-- C01.1 — The Imaginary Unit: draft, not yet accepted.
+- Four divisions, 16 modules, 110 learning chunks: one accepted lesson and 109 planned.
+- C01.1 — The Imaginary Unit: accepted (December 23, 2026).
 - All course map menus start closed. Each level has at most four children.
 
 ## Instructional standard
