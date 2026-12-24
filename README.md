@@ -32,3 +32,6 @@ All 110 lessons are revised review drafts. Introduce → Demonstrate → Explore
 
 ## Terminology and mathematics audit
 All 110 lessons retain the seven-stage structure, with lesson-specific definitions and notation, reviewed practice families, amended questions and diagrams, and a course-wide runtime check. The lessons remain drafts for instructor review.
+
+## Graph alignment review
+Every stage uses its own relevant visual or remains text-only. The Explain stage uses the actual example when specified; Explore retains interactive model cases. Compare & Connect visuals must demonstrate their stated connection. Practice diagrams use the current problem and algebraic-only solutions need not have a coordinate plot.
