@@ -23,9 +23,10 @@
 <div id="constructTools" hidden><label for="notes">Write your rule, example and explanation.</label><textarea id="notes" placeholder="My rule and example"></textarea><div class="controls"><button id="saveNotes">Save my notes</button><span id="noteFeedback" class="muted" aria-live="polite"></span></div></div>
 <div id="retrieveTools" hidden><div id="quizChoices" class="quizChoices"></div><p id="quizFeedback" class="feedback" aria-live="polite"></p></div>
 <div id="practiceTools" hidden>
+<div class="controls modeControls" id="practiceModes" hidden aria-label="Practice form"><button id="practiceRect" aria-pressed="true">Rectangular form</button><button id="practicePolar" aria-pressed="false">Polar form</button></div>
 <div class="inline" id="practiceTypes"><button id="practiceAdd" aria-pressed="false">Addition</button><button id="practiceSub" aria-pressed="false">Subtraction</button><button id="practiceMixed" aria-pressed="true">Mixed</button></div>
 <p class="problem" id="problem"></p><p class="muted" id="limits"></p>
-<div class="answergrid"><label>Real part<input type="text" id="realAnswer" placeholder="e.g. 3 or 1/2" autocomplete="off"></label><label>Imaginary coefficient<input type="text" id="imagAnswer" placeholder="e.g. −2 or 3/5" autocomplete="off"></label></div>
+<div class="answergrid"><label><span id="firstAnswerLabel">Real part</span><input type="text" id="realAnswer" placeholder="e.g. 3 or 1/2" autocomplete="off"></label><label><span id="secondAnswerLabel">Imaginary coefficient</span><input type="text" id="imagAnswer" placeholder="e.g. −2 or 3/5" autocomplete="off"></label></div>
 <div class="controls"><button id="checkAnswer">Check answer</button><button id="showSolution">Show solution</button><button class="primary" id="newProblem">New problem</button></div>
 <p id="practiceFeedback" class="feedback" aria-live="polite"></p>
 <div id="solution" class="solution" hidden><h3>Worked solution</h3><ol id="solutionSteps" class="steps"></ol></div>
@@ -35,6 +36,7 @@
 <div id="demoTools"><div class="controls modeControls" id="modelModes" hidden aria-label="Demonstration type"><button id="cartesianMode" aria-pressed="true">Rectangular form</button><button id="polarMode" aria-pressed="false">Polar form: length &amp; angle</button></div><div class="controls" id="addDemoTypes"><button id="demoAdd" aria-pressed="true">Addition</button><button id="demoSub" aria-pressed="false">Subtraction</button><button id="demoBoth" aria-pressed="false">Compare both</button></div><div class="controls" style="margin:5px 0 8px"><button id="exampleBack">← Example</button><span id="exampleNumber" class="muted"></span><button id="exampleNext">Example →</button></div></div>
 <svg id="graph" class="diagram" viewBox="0 0 520 322" role="img" aria-label="Complex plane"></svg>
 <div id="modelValues" class="modelValues"></div><table id="polarTable" class="polarTable" hidden><thead><tr><th scope="col">Vector</th><th scope="col">Magnitude</th><th scope="col">Angle from +Re</th></tr></thead><tbody id="polarRows"></tbody></table><p id="graphCaption" class="graphCaption" aria-live="polite"></p>
+<div id="practiceGraphSteps" class="controls" hidden aria-label="Polar solution graph steps"><span id="practiceGraphStep" class="muted"></span><button id="practiceGraphBack">Previous</button><button id="practiceGraphNext">Next</button></div>
 <div id="demoSteps"><div class="controls"><label for="stepRange">Step <span id="stepNumber"></span></label><input type="range" id="stepRange" min="0" step="1" value="0"><button id="stepBack">Previous</button><button id="stepNext">Next</button><button id="play">Play</button><button id="reset">Reset</button></div></div>
 </aside>
 </div>
@@ -78,7 +80,7 @@ const examples=[
  [[[2,1],[2,2]],[[1,2],[1,-2]],[[-2,1],[-1,2]]],
  [[[3,1],[1,2]],[[2,-1],[2,1]],[[-1,3],[-1,2]],[[-2,-1],[-1,2]]]
 ];
-let section=0,stage=0,ex=0,step=0,timer=null,addMode='add',practiceType='mixed',problem=null,revealed=false,previousKey='',modelMode='cartesian';
+let section=0,stage=0,ex=0,step=0,timer=null,addMode='add',practiceType='mixed',problem=null,revealed=false,previousKey='',modelMode='cartesian',practiceForm='cartesian',practiceFrame=2;
 const point=(p,label,color,value=cn(p))=>({p,label,color,value});
 const line=(a,b,color,dash=false)=>({a,b,color,dash});
 function operands(z,w){return [point(z,'z',C.z),point(w,'w',C.w)]}
@@ -139,8 +141,45 @@ function demo(){
  }
  return frames;
 }
+const polarText=(r,a)=>r+' ∠ '+sign(a)+'°';
+const principalDeg=a=>{const n=((a+180)%360+360)%360-180;return n===-180?180:n};
+function fromPolar(r,a){return [r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)].map(x=>Math.abs(x)<1e-12?0:x)}
+function solvePolar(op,r,theta,k,phi){
+ const m=op==='mul',raw=m?theta+phi:theta-phi,angle=principalDeg(raw),radius=m?r*k:r/k,radiusExact=m?String(r*k):frac(r,k);
+ const z=fromPolar(r,theta),w=fromPolar(k,phi),q=fromPolar(radius,angle),rotated=fromPolar(r,angle),exact=polarText(radiusExact,angle);
+ const expression='('+polarText(r,theta)+') '+symbols[op]+' ('+polarText(k,phi)+')';
+ const lengthWork='Magnitude: '+r+(m?' × ':' ÷ ')+k+' = '+radiusExact+'.';
+ const angleWork='Angle: '+sign(theta)+'°'+(m?' + (':' − (')+sign(phi)+'°) = '+sign(raw)+'°.';
+ const adjustment=raw-angle;
+ const normalize=adjustment===0?'The angle '+sign(raw)+'° is already in the principal range (−180°, 180°].':(adjustment>0?'Subtract ':'Add ')+Math.abs(adjustment)+'°: '+sign(raw)+'° '+(adjustment>0?'−':' +')+' '+Math.abs(adjustment)+'° = '+sign(angle)+'° (principal angle).';
+ const steps=['Read the operands: |z| = '+r+', angle z = '+sign(theta)+'°; |w| = '+k+', angle w = '+sign(phi)+'°.',(m?'Multiply the magnitudes. ':'Divide the magnitudes. ')+lengthWork,(m?'Add the angles. ':'Subtract the angle of w from the angle of z. ')+angleWork,normalize,'Result = '+exact+'.'];
+ return {polar:true,op,z,w,q,rotated,r,k,theta,phi,raw,angle,radius,radiusExact,exact,expression,steps,lengthWork,angleWork};
+}
+function randomPolarProblem(op){
+ const pick=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1)),angle=()=>15*pick(-11,12);
+ let r,k,theta,phi,key;
+ for(let tries=0;tries<64;tries++){
+  r=pick(op==='mul'?1:2,op==='mul'?4:6);k=pick(op==='mul'?1:2,4);theta=angle();phi=angle();
+  key=['polar',op,r,theta,k,phi].join(',');if(key!==previousKey)break;
+ }
+ if(key===previousKey){theta=principalDeg(theta+15);key=['polar',op,r,theta,k,phi].join(',')}
+ previousKey=key;return solvePolar(op,r,theta,k,phi);
+}
+function polarPracticeGraph(){
+ const p=problem,m=p.op==='mul',rad=a=>a*Math.PI/180,label=m?'product':'quotient',make=(v,name,color,r,a)=>({...point(v,name,color,polarText(r,a)),magnitudeText:String(r),angleText:sign(a)+'°'});
+ const points=[make(p.z,'z',C.z,p.r,p.theta),make(p.w,'w',C.w,p.k,p.phi)],base=operandLines(p.z,p.w);
+ const arcs=[{from:[1,0],angle:rad(p.theta),color:C.z,radius:24},{from:[1,0],angle:rad(p.phi),color:C.w,radius:38}];
+ const rp=make(p.rotated,'rotated z',C.aux,p.r,p.angle),qp=make(p.q,label,C.result,p.radiusExact,p.angle);
+ const initial={points,lines:base,arcs,polar:true,formula:p.expression,caption:revealed?'Read the two original vectors.':'The graph shows only the operands. Solve for the magnitude and angle before revealing the answer.'};
+ if(!revealed)return initial;
+ const rangePoints=[p.z,p.w,p.rotated,p.q];
+ if(practiceFrame===0)return {...initial,rangePoints};
+ if(practiceFrame===1)return {points:[...points,rp],lines:[...base,line(O,p.rotated,C.aux)],arcs:[...arcs,{from:p.z,angle:rad(m?p.phi:-p.phi),color:C.aux,radius:65,solid:true}],guideRadius:p.r,rangePoints,polar:true,formula:p.angleWork,caption:'Rotate z through '+sign(m?p.phi:-p.phi)+'°. Its magnitude remains '+p.r+'.'};
+ return {points:[...points,rp,qp],lines:[...base,line(O,p.rotated,C.aux,true),line(O,p.q,C.result)],arcs:[...arcs,{from:[1,0],angle:rad(p.angle),color:C.result,radius:50}],rangePoints,polar:true,formula:p.lengthWork,caption:'Scale the rotated vector without changing its angle. The pink endpoint is '+p.exact+'.',polarResult:p.angleWork};
+}
 function newPractice(){
  let op=section===0?(practiceType==='mixed'?(Math.random()<.5?'add':'sub'):practiceType):section===1?'mul':'div';
+ if(section>0&&practiceForm==='polar'){problem=randomPolarProblem(op);revealed=false;practiceFrame=2;$('realAnswer').value='';$('imagAnswer').value='';$('practiceFeedback').textContent='';renderPractice();return;}
  const rand=n=>Math.floor(Math.random()*(2*n+1))-n, pair=n=>[rand(n),rand(n)];
  let z,w,key;
  for(let tries=0;tries<80;tries++){
@@ -154,6 +193,7 @@ function newPractice(){
  $('realAnswer').value='';$('imagAnswer').value='';$('practiceFeedback').textContent='';renderPractice();
 }
 function practiceGraph(){
+ if(problem.polar)return polarPracticeGraph();
  const {z,w,q,exact,op}=problem, points=operands(z,w),lines=operandLines(z,w);
  if(revealed){
   points.push(point(q,op==='add'?'sum':op==='sub'?'difference':op==='mul'?'product':'quotient',C.result,exact));
@@ -170,18 +210,29 @@ function parseAnswer(text){
  const value=Number(parts[0])/(parts.length===2?Number(parts[1]):1);
  return Number.isFinite(value)?value:null;
 }
-function checkAnswer(){const a=parseAnswer($('realAnswer').value),b=parseAnswer($('imagAnswer').value);
+function checkAnswer(){const a=parseAnswer($('realAnswer').value),b=parseAnswer(problem.polar?$('imagAnswer').value.trim().replace(/°$/,''):$('imagAnswer').value);
+ if(problem.polar){
+  if(a===null||b===null||a<0){$('practiceFeedback').textContent='Enter a nonnegative magnitude and an angle in degrees.';return}
+  const lengthOK=Math.abs(a-problem.radius)<.0005,angleOK=Math.abs(principalDeg(b-problem.angle))<.0005;
+  $('practiceFeedback').textContent=lengthOK&&angleOK?'Correct. Both magnitude and angle match.':lengthOK?'Magnitude correct. Check the angle.':angleOK?'Angle correct. Check the magnitude.':'Not quite. Check both the magnitude and angle.';return;
+ }
  if(a===null||b===null){$('practiceFeedback').textContent='Enter both coefficients as numbers or fractions.';return}
  const correct=Math.abs(a-problem.q[0])<.0005&&Math.abs(b-problem.q[1])<.0005;
  $('practiceFeedback').textContent=correct?'Correct. Both coefficients match.':'Not quite. Try again or select Show solution.';
 }
 function renderPractice(){if(!problem)return;
  $('problem').textContent=names[problem.op]+': '+problem.expression;
- $('limits').textContent=section===0?'Integer coefficients from −3 to 3.':section===1?'Nonzero operands; integer coefficients from −2 to 2.':'Numerator coefficients −3 to 3; denominator coefficients −2 to 2; denominator nonzero.';
+ const polar=!!problem.polar;
+ $('practiceModes').hidden=section===0;$('practiceRect').setAttribute('aria-pressed',String(!polar));$('practicePolar').setAttribute('aria-pressed',String(polar));
+ $('firstAnswerLabel').textContent=polar?'Magnitude':'Real part';$('secondAnswerLabel').textContent=polar?'Angle (degrees)':'Imaginary coefficient';
+ $('realAnswer').placeholder=polar?'e.g. 6 or 3/2':'e.g. 3 or 1/2';$('imagAnswer').placeholder=polar?'e.g. −45 or 315':'e.g. −2 or 3/5';
+ $('limits').textContent=polar?(section===1?'Magnitudes 1–4; angles in multiples of 15°.':'Numerator magnitude 2–6; divisor magnitude 2–4; angles in multiples of 15°.'):section===0?'Integer coefficients from −3 to 3.':section===1?'Nonzero operands; integer coefficients from −2 to 2.':'Numerator coefficients −3 to 3; denominator coefficients −2 to 2; denominator nonzero.';
  $('practiceTypes').hidden=section!==0;
  for(const [id,type] of [['practiceAdd','add'],['practiceSub','sub'],['practiceMixed','mixed']])$(id).setAttribute('aria-pressed',String(practiceType===type));
  $('solution').hidden=!revealed;$('showSolution').textContent=revealed?'Hide solution':'Show solution';
  $('solutionSteps').replaceChildren(...problem.steps.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
+ $('practiceGraphSteps').hidden=!(polar&&revealed);
+ if(polar&&revealed){$('practiceGraphStep').textContent=['1 / 3 · Operands','2 / 3 · Rotate','3 / 3 · Scale and result'][practiceFrame];$('practiceGraphBack').disabled=practiceFrame===0;$('practiceGraphNext').disabled=practiceFrame===2;}
  graph(practiceGraph());
 }
 function drawDemo(){const frames=demo();step=Math.min(step,frames.length-1);const f=frames[step];
@@ -224,7 +275,7 @@ function graph(f){
  }
  $('modelValues').replaceChildren(...f.points.map(p=>{const v=document.createElement('span');v.className='value';v.style.color=p.color;v.textContent=p.label+' = '+p.value;return v}));
  $('polarTable').hidden=!f.polar;
- if(f.polar){$('polarRows').replaceChildren(...f.points.map(p=>{const row=document.createElement('tr');[p.label,rounded(mag(p.p)),angleLabel(angleOf(p.p))].forEach((value,j)=>{const cell=document.createElement('td');cell.textContent=value;if(j===0)cell.style.color=p.color;row.append(cell)});return row}));}
+ if(f.polar){$('polarRows').replaceChildren(...f.points.map(p=>{const row=document.createElement('tr');[p.label,p.magnitudeText??rounded(mag(p.p)),p.angleText??angleLabel(angleOf(p.p))].forEach((value,j)=>{const cell=document.createElement('td');cell.textContent=value;if(j===0)cell.style.color=p.color;row.append(cell)});return row}));}
  $('graphCaption').textContent=f.formula+(f.polarResult?' · '+f.polarResult:'')+' — '+f.caption;
  svg.setAttribute('aria-label','Complex plane. '+f.points.map(p=>p.label+' = '+p.value).join('; ')+'. '+f.caption);
 }
@@ -251,9 +302,9 @@ function renderStage(){
  else if(stage===3){para(c.construct);readNotes()}
  else if(stage===4){para(c.quiz[0]);$('quizChoices').replaceChildren(...c.quiz[1].map((text,j)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const v of $('quizChoices').children)v.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');$('quizFeedback').textContent=j===c.quiz[2]?'Correct. '+c.quiz[3]:'Not correct. Try again.'};return b}));$('quizFeedback').textContent=''}
  else if(stage===5){para(c.compare);para('Use the examples to connect the algebra and geometry.','muted')}
- else if(stage===6){para(c.practice)}
+ else if(stage===6){if(section>0&&practiceForm==='polar'){para('Find the result in polar form. r ∠ θ° means magnitude r and angle θ measured from the positive real axis. Enter a magnitude (fraction or decimal) and an angle in degrees; equivalent angles are accepted.');}else para(c.practice)}
  $('constructTools').hidden=stage!==3;$('retrieveTools').hidden=stage!==4;$('practiceTools').hidden=stage!==6;
- $('demoTools').hidden=stage===6;$('demoSteps').hidden=stage===6;$('visual').hidden=stage===4;
+ $('practiceGraphSteps').hidden=true;$('demoTools').hidden=stage===6;$('demoSteps').hidden=stage===6;$('visual').hidden=stage===4;
  $('graphTitle').textContent=stage===6?'Practice graph':'Interactive model';
  $('instruction').setAttribute('aria-labelledby','t'+stage);
  for(let j=0;j<3;j++)$('section'+j).setAttribute('aria-pressed',String(j===section));
@@ -264,7 +315,7 @@ function renderStage(){
  $('next').textContent=stage===6?'Next section →':'Next stage →';
  if(stage===6){if(!problem)newPractice();else renderPractice()}else if(stage!==4)drawDemo();
 }
-function setSection(n){stop();section=n;stage=0;step=0;ex=0;problem=null;addMode='add';practiceType='mixed';modelMode='cartesian';renderStage()}
+function setSection(n){stop();section=n;stage=0;step=0;ex=0;problem=null;addMode='add';practiceType='mixed';modelMode='cartesian';practiceForm='cartesian';renderStage()}
 function setStage(n){if(n<0||n>6)return;stage=n;step=0;modelMode=section>0&&n===5?'polar':'cartesian';renderStage()}
 for(let j=0;j<3;j++)$('section'+j).onclick=()=>setSection(j);
 for(let j=0;j<7;j++){$('t'+j).onclick=()=>setStage(j);$('t'+j).onkeydown=e=>{const n=e.key==='ArrowRight'?(j+1)%7:e.key==='ArrowLeft'?(j+6)%7:null;if(n!==null){e.preventDefault();setStage(n);$('t'+n).focus()}}}
@@ -276,7 +327,9 @@ for(const [id,mode] of [['cartesianMode','cartesian'],['polarMode','polar']])$(i
 $('exampleBack').onclick=()=>setExample(ex-1);$('exampleNext').onclick=()=>setExample(ex+1);
 $('stepRange').oninput=e=>{stop();setStep(+e.target.value)};$('stepBack').onclick=()=>{stop();setStep(step-1)};$('stepNext').onclick=()=>{stop();setStep(step+1)};$('reset').onclick=()=>{stop();setStep(0)};
 $('play').onclick=()=>{if(timer!==null){stop();return}if(step===demo().length-1)setStep(0);$('play').textContent='Pause';timer=setInterval(()=>{setStep(step+1);if(step===demo().length-1)stop()},1500)};
-$('newProblem').onclick=newPractice;$('checkAnswer').onclick=checkAnswer;$('showSolution').onclick=()=>{revealed=!revealed;renderPractice()};$('saveNotes').onclick=saveNotes;
+for(const [id,form] of [['practiceRect','cartesian'],['practicePolar','polar']])$(id).onclick=()=>{if(practiceForm===form)return;practiceForm=form;problem=null;renderStage()};
+for(const [id,delta] of [['practiceGraphBack',-1],['practiceGraphNext',1]])$(id).onclick=()=>{if(problem?.polar&&revealed){practiceFrame=Math.max(0,Math.min(2,practiceFrame+delta));renderPractice()}};
+$('newProblem').onclick=newPractice;$('checkAnswer').onclick=checkAnswer;$('showSolution').onclick=()=>{revealed=!revealed;practiceFrame=2;renderPractice()};$('saveNotes').onclick=saveNotes;
 renderStage();
 </script>
 </body></html>
