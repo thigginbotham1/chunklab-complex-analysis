@@ -29,7 +29,7 @@ let stage=0,mode=0,ex=0,z=[3,4],w=[1,-1],step=0,timer=null,quiz=0,practiceMode=0
 const titles=['Experience — Explore','Discover — Identify the relationship','Explain — Why the rules work','Construct — Create your own example','Retrieve — Recall the rule','Compare & Connect','Apply — Random practice'];
 const names=['Reflection & length','Conjugate product','Distance'];
 const explanation=[
- ['Move z with the real and imaginary sliders. Advance the three steps to reflect z across the real axis, then draw its length.','Predict which coordinate changes sign. Compare the lengths of z and z̄. Try a purely real number, a purely imaginary number and zero.','For z = a + bi, its conjugate is z̄ = a − bi. Reflection changes only the imaginary coordinate. The horizontal and vertical legs have lengths |a| and |b|. The Pythagorean theorem gives |z| = √(a² + b²). Both z and z̄ lie on the circle of that radius, centered at zero.','Choose z. Draw z and z̄, label their coordinates and use the right triangle to calculate the common modulus.'],
+ ['Move z with the real and imaginary sliders. Advance the three steps to reflect z across the real axis, then draw its length.','Predict which coordinate changes sign. Compare the lengths of z and z̄. Try a purely real number, a purely imaginary number and zero.','For z = a + bi, its conjugate is z̄ = a − bi. Reflection changes only the imaginary coordinate. The horizontal and vertical legs have lengths |a| and |b|. The Pythagorean theorem gives |z| = √(a² + b²). If |z| > 0, both z and z̄ lie on the circle of that radius, centered at zero. If |z| = 0, both are at the origin.','Choose z. Draw z and z̄, label their coordinates and use the right triangle to calculate the common modulus.'],
  ['Multiply z by its conjugate. Advance the three steps to see the reflected factor and the product on the nonnegative real axis.','Predict the imaginary part of zz̄ before revealing the product. Change the signs of the two coordinates. What happens to the product?','Expand (a + bi)(a − bi). The cross terms −abi and +abi cancel. The term −b²i² becomes +b² because i² = −1. Thus zz̄ = a² + b² = |z|². The product is real and nonnegative, and equals zero only if z = 0.','Choose z. Expand zz̄, show the cancellation and verify that the result equals the square of the modulus.'],
  ['Move z and w. Observe the displacement from w to z. Translate that vector to the origin, then measure its length.','Predict the distance when z and w coincide. Exchange the two points: does the distance change?','The displacement from w to z is z − w. For z = a + bi and w = c + di, its coordinates are (a − c, b − d). The distance is |z − w| = √((a − c)² + (b − d)²).','Choose two points. Find z − w, draw the displacement, and calculate its length.']
 ];
@@ -48,7 +48,7 @@ function makeFrames(kind,z,w){
  if(kind===0){return [
  f([zpt],base,'z = '+cn(z),'Read the real and imaginary coordinates.'),
  f([zpt,bpt],[...base,line(O,bar,C.conj),line(z,bar,C.light,true,false)],'z̄ = '+cn(bar),b===0?'The point lies on the real axis; reflection leaves it unchanged.':'Reflect across the real axis. The real part stays the same; the imaginary coefficient reverses.'),
- f([zpt,bpt],[...base,line(O,bar,C.conj),line(O,xy,C.aux,true,false),line(xy,z,C.aux,true,false)],'|z| = |z̄| = '+rootEq(n),r===0?'Zero lies at the origin and has zero modulus.':'The dashed circle has radius |z|. The right triangle has legs |a| and |b|.',{circle:r,triangle:{base:O,corner:xy,end:z,dx:Math.abs(a),dy:Math.abs(b)}})
+ f([zpt,bpt],[...base,line(O,bar,C.conj),line(O,xy,C.aux,true,false),line(xy,z,C.aux,true,false)],'|z| = |z̄| = '+rootEq(n),r===0?'Zero lies at the origin and has zero modulus.':a===0?'The points lie on the imaginary axis. The modulus is the vertical distance |b|.':b===0?'The point lies on the real axis. The modulus is the horizontal distance |a|.':'The dashed circle has radius |z|. The right triangle has legs |a| and |b|.',{circle:r,triangle:a&&b?{base:O,corner:xy,end:z,dx:Math.abs(a),dy:Math.abs(b)}:null})
  ];}
  if(kind===1){const p=[n,0];return [
  f([zpt],base,'z = '+cn(z),'Read the two coefficients.'),
@@ -58,13 +58,13 @@ function makeFrames(kind,z,w){
  const wp=[z[0],w[1]];return [
  f([zpt,wpt],[...base,line(O,w,C.w)],'z = '+cn(z)+'; w = '+cn(w),'The two points are the endpoints of the distance.'),
  f([zpt,wpt],[...base,line(O,w,C.w),line(w,z,C.result)],'z − w = '+cn(d),'The pink arrow starts at w and ends at z.'),
- f([zpt,wpt,point(d,'z − w',C.result)],[...base,line(O,w,C.w),line(w,z,C.result),line(O,d,C.result,true),line(w,wp,C.aux,true,false),line(wp,z,C.aux,true,false)],'|z − w| = '+rootEq(nD),rd===0?'The points coincide, so the displacement and distance are zero.':'The two pink arrows have the same displacement and length. The dashed legs show the coordinate differences.',{triangle:{base:w,corner:wp,end:z,dx:Math.abs(d[0]),dy:Math.abs(d[1])}})
+ f([zpt,wpt,point(d,'z − w',C.result)],[...base,line(O,w,C.w),line(w,z,C.result),line(O,d,C.result,true),line(w,wp,C.aux,true,false),line(wp,z,C.aux,true,false)],'|z − w| = '+rootEq(nD),rd===0?'The points coincide, so the displacement and distance are zero.':d[0]===0?'The points have the same real coordinate. Distance equals the absolute imaginary difference.':d[1]===0?'The points have the same imaginary coordinate. Distance equals the absolute real difference.':'The two pink arrows have the same displacement and length. The dashed legs show the coordinate differences.',{triangle:d[0]&&d[1]?{base:w,corner:wp,end:z,dx:Math.abs(d[0]),dy:Math.abs(d[1])}:null})
  ];
 }
 function graph(f){
  const svg=$('graph'),W=520,H=318,cx=W/2,cy=H/2;
  const max=Math.max(2,f.circle||0,...f.points.flatMap(t=>t.p.map(Math.abs)),...f.lines.flatMap(t=>[...t.a,...t.b].map(Math.abs)));
- const limit=max*1.16,unit=137/limit,tick=limit>15?4:limit>9?2:limit>4?1:.5,X=x=>cx+x*unit,Y=y=>cy-y*unit;
+ const limit=max*1.16,unit=137/limit,tick=limit>24?5:limit>13?3:limit>7?2:limit>2.5?1:.5,X=x=>cx+x*unit,Y=y=>cy-y*unit;
  const node=(tag,attrs={},txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;svg.append(e);return e};
  svg.replaceChildren();node('rect',{width:W,height:H,fill:'#091e2c'});
  for(let j=-Math.floor(242/unit/tick);j<=Math.floor(242/unit/tick);j++){const v=j*tick;node('line',{x1:X(v),x2:X(v),y1:10,y2:H-10,stroke:'#254252'});if(j)node('text',{x:X(v)+3,y:cy+13,fill:'#9ab4c0','font-size':10},N(v))}
