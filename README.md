@@ -2,7 +2,7 @@
 A syllabus-aligned course in one complex variable.
 
 ## Development status
-- Four divisions, 16 modules, 110 learning chunks: one accepted lesson and 109 planned.
+- Four divisions, 16 modules, 110 learning chunks: one accepted lesson, 24 drafts for review, and 85 planned.
 - C01.1 — The Imaginary Unit: accepted (December 23, 2026).
 - All course map menus start closed. Each level has at most four children.
 
@@ -24,3 +24,4 @@ This is a project-specific adaptation of Simplified Technical English, not ASD-S
 
 ## Publishing
 Static HTML, no build dependencies. Publish the main branch root using GitHub Pages.
+
